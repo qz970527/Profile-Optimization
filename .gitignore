@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# 忽略所有 csv 数据文件
+*.csv
+
+# 忽略 1.Result 文件夹下的所有东西
+1.Result/
