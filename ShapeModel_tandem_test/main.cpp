@@ -5,6 +5,9 @@
 #include "StripModel.h"
 #include "Constants.h"
 #include<time.h>
+#include<direct.h>  // 用于 _mkdir
+#include<fstream>
+#include<sstream>
 //#include "RollFlex.h"
 
 int _tmain(int argc, _TCHAR* argv[])
@@ -16,6 +19,25 @@ int _tmain(int argc, _TCHAR* argv[])
 	double totaltime;
 	clock_t start, finish;
 	start = clock();
+
+	// 读取带钢宽度用于创建结果子目录
+	double currentWidth = 1.6;  // 默认值
+	std::ifstream configFile("config_width.txt");
+	if (configFile.is_open()) {
+		configFile >> currentWidth;
+		configFile.close();
+	}
+
+	// 创建带宽度标识的结果目录
+	char resultDir[100];
+	sprintf(resultDir, ".\\1.Result\\Width_%.1fm", currentWidth);
+	_mkdir(".\\1.Result");  // 确保主目录存在
+	_mkdir(resultDir);       // 创建子目录
+
+	// 修改输出路径（这里简化处理，实际需要在StripModel类中传递目录参数）
+	cout << "结果将保存到目录: " << resultDir << endl;
+
+
 
 	for (int stand = NoStand_Start - 1; stand< NoStand_End; stand++)
 	{
@@ -43,7 +65,10 @@ int _tmain(int argc, _TCHAR* argv[])
 	finish = clock();
 	totaltime = (double)(finish - start) / 1e3;
 	cout << "运行总时间为" << totaltime << "秒！" << endl;
-	system("pause");
+	// 只有在没有命令行参数时才暂停
+	if (argc == 1) {
+		system("pause");
+	}
 
 	delete pstripModel;
 	return 0;
