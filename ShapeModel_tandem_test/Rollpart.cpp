@@ -591,6 +591,164 @@ void CStripModel::linearFoppl()
 	}
 }
 
+void CStripModel::CalcEffectiveContactLength()
+{
+	// ========== 计算上辊系有效接触长度 ==========
+	effectiveContactLength_Up = 0.0;
+	contactSegments_Up = 0;
+	bool inContact_Up = false;
+	int firstContact_Up = -1;
+	int lastContact_Up = -1;
+	int contactCount_Up = 0;  // 统计接触节点总数
+	
+	for (int i = 0; i < NB_ALL; i++)
+	{
+		// 判断该节点是否接触：接触标志为1 且 辊间力大于阈值
+		bool isContact = (flagContactUp[i] == 1 && StrsR2RUp[i] > 1e-6);
+		
+		if (isContact)
+		{
+			contactCount_Up++;
+			if (firstContact_Up < 0) firstContact_Up = i;
+			lastContact_Up = i;
+			
+			if (!inContact_Up)
+			{
+				// 进入新的接触段
+				contactSegments_Up++;
+				inContact_Up = true;
+			}
+			// 累加接触长度 (使用节点长)
+			effectiveContactLength_Up += dx_Roll[i];
+		}
+		else  // 该节点不接触
+		{
+			inContact_Up = false;  // 退出接触段
+		}
+	}
+	
+	// ========== 计算下辊系有效接触长度 ==========
+	effectiveContactLength_Dn = 0.0;
+	contactSegments_Dn = 0;
+	bool inContact_Dn = false;
+	int firstContact_Dn = -1;
+	int lastContact_Dn = -1;
+	int contactCount_Dn = 0;  // 统计接触节点总数
+	
+	for (int i = 0; i < NB_ALL; i++)
+	{
+		// 判断该节点是否接触：接触标志为1 且 辊间力大于阈值
+		bool isContact = (flagContactDn[i] == 1 && StrsR2RDn[i] > 1e-6);
+		
+		if (isContact)
+		{
+			contactCount_Dn++;
+			if (firstContact_Dn < 0) firstContact_Dn = i;
+			lastContact_Dn = i;
+			
+			if (!inContact_Dn)
+			{
+				// 进入新的接触段
+				contactSegments_Dn++;
+				inContact_Dn = true;
+			}
+			// 累加接触长度 (使用节点长)
+			effectiveContactLength_Dn += dx_Roll[i];
+		}
+		else  // 该节点不接触
+		{
+			inContact_Dn = false;  // 退出接触段
+		}
+	}
+	
+	// ========== 计算接触率 ==========
+	// 接触率 = 有效接触长度 / 支承辊轴向长度
+	contactRatio_Up = (m_LenBr > 0) ? (effectiveContactLength_Up / m_LenBr) : 0.0;
+	contactRatio_Dn = (m_LenBr > 0) ? (effectiveContactLength_Dn / m_LenBr) : 0.0;
+	
+	// ========== 输出诊断信息 ==========
+	// 每隔迭代次数为10的倍数或第1次迭代时，输出接触信息
+	if (nIterT % 10 == 0 || nIterT == 1)
+	{
+		cout << "========== 辊间接触信息 (Iteration " << nIterT << ") ==========" << endl;
+		cout << "上辊系: 接触节点数 = " << contactCount_Up << "/" << NB_ALL 
+		     << " | 接触范围 = [" << firstContact_Up << " -> " << lastContact_Up << "]" << endl;
+		cout << "        有效接触长度 = " << effectiveContactLength_Up << " mm" 
+		     << " | 接触分段数 = " << contactSegments_Up 
+		     << " | 接触率 = " << contactRatio_Up * 100 << "%" << endl;
+		
+		cout << "下辊系: 接触节点数 = " << contactCount_Dn << "/" << NB_ALL 
+		     << " | 接触范围 = [" << firstContact_Dn << " -> " << lastContact_Dn << "]" << endl;
+		cout << "        有效接触长度 = " << effectiveContactLength_Dn << " mm" 
+		     << " | 接触分段数 = " << contactSegments_Dn 
+		     << " | 接触率 = " << contactRatio_Dn * 100 << "%" << endl;
+		
+		// 如果接触分段数为1但不是所有节点都接触，输出更详细信息
+		if ((contactSegments_Up == 1 && contactCount_Up < NB_ALL && contactCount_Up > 0) ||
+		    (contactSegments_Dn == 1 && contactCount_Dn < NB_ALL && contactCount_Dn > 0))
+		{
+			cout << "        [提示] 接触分段为1，说明所有接触节点是连续的" << endl;
+			
+			// 输出前10个和后10个节点的接触状态（用于诊断）
+			cout << "        上辊系前10节点: ";
+			for (int i = 0; i < min(10, NB_ALL); i++)
+			{
+				cout << (flagContactUp[i] == 1 && StrsR2RUp[i] > 1e-6 ? "1" : "0");
+			}
+			cout << " ... 后10节点: ";
+			for (int i = max(0, NB_ALL-10); i < NB_ALL; i++)
+			{
+				cout << (flagContactUp[i] == 1 && StrsR2RUp[i] > 1e-6 ? "1" : "0");
+			}
+			cout << endl;
+		}
+		cout << "=====================================================" << endl;
+	}
+	
+#ifdef MESSAGE_OUT_CALCULATE
+	// 详细调试信息输出到文件
+	static bool first_call = true;
+	ofstream fContact;
+	if (first_call)
+	{
+		fContact.open(".\\1.Result\\ContactInfo.csv", ios::out);
+		if (fContact.is_open())
+		{
+			fContact << "nIterT,ContactSegments_Up,EffectiveLength_Up(mm),ContactRatio_Up,ContactNodes_Up,"
+			         << "ContactSegments_Dn,EffectiveLength_Dn(mm),ContactRatio_Dn,ContactNodes_Dn" << endl;
+			fContact.close();
+		}
+		first_call = false;
+	}
+	
+	fContact.open(".\\1.Result\\ContactInfo.csv", ios::app);
+	if (fContact.is_open())
+	{
+		fContact << nIterT << ","
+		         << contactSegments_Up << "," << effectiveContactLength_Up << "," << contactRatio_Up << "," << contactCount_Up << ","
+		         << contactSegments_Dn << "," << effectiveContactLength_Dn << "," << contactRatio_Dn << "," << contactCount_Dn << endl;
+		fContact.close();
+	}
+	
+	// 输出详细的节点接触状态（仅在第一次迭代时）
+	if (nIterT == 1)
+	{
+		fContact.open(".\\1.Result\\ContactDetail.csv", ios::out);
+		if (fContact.is_open())
+		{
+			fContact << "Node_i,x_Roll,flagContactUp,StrsR2RUp,IsContactUp,flagContactDn,StrsR2RDn,IsContactDn" << endl;
+			for (int i = 0; i < NB_ALL; i++)
+			{
+				fContact << i << "," << x_Roll[i] << ","
+				         << flagContactUp[i] << "," << StrsR2RUp[i] << "," << (flagContactUp[i] == 1 && StrsR2RUp[i] > 1e-6 ? 1 : 0) << ","
+				         << flagContactDn[i] << "," << StrsR2RDn[i] << "," << (flagContactDn[i] == 1 && StrsR2RDn[i] > 1e-6 ? 1 : 0) << endl;
+			}
+			fContact.close();
+		}
+	}
+#endif
+}
+
 void CStripModel::CalrollGap()
 {
 	for (int i = 0; i < 2 * NoPointsY - 1; i++)

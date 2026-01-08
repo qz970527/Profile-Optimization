@@ -1,4 +1,3 @@
-
 #include "stdafx.h"
 #include <windows.h>
 #include "StripModel.h"
@@ -108,7 +107,7 @@ int CStripModel::Roll()
 
 		//VCR辊形
 
-		int flagVCRF4F5F6F7 = 1;
+		int flagVCRF4F5F6F7 = 0;
 		int flagVCRF1F2F3 = 0;////下辊也是这个参数
 		if ( standNo < 3 && flagVCRF1F2F3)		    //f2
 		{										//魏老师设计BCR辊形
@@ -572,6 +571,10 @@ int CStripModel::Roll()
 	
 	//计算压扁影响系数
 	linearFoppl();
+	
+	//计算工作辊与支撑辊的有效接触长度
+	CalcEffectiveContactLength();
+	
 	//CalrollGap();
 	//system("pause");
 	return 0;

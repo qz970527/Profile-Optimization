@@ -50,6 +50,7 @@ public:
 
 	double Foppl(double q);				// 输入q单位kN/mm，返回压扁mm
 	void linearFoppl();					// 输入q单位kN/mm，返回斜率和截距
+	void CalcEffectiveContactLength();	// 计算工作辊与支撑辊的有效接触长度
 
 	double InfFunCof_flex(double xi,double xj,double Kf,double Ks);
 	double InfFunCof_flat(double xi, double xj, double dxj,double ld);
@@ -299,6 +300,14 @@ public:
 	double	m_LenWr;						//[mm] 工作辊长度
 	double	m_LFrcDwn;						//[mm] 压下力作用位置之间的距离
 	double	m_LFrcBnd;						//[mm] 弯辊力作用位置之间的距离
+
+	// 有效接触长度相关参数
+	double effectiveContactLength_Up;		//[mm] 上辊系工作辊与支撑辊有效接触长度
+	double effectiveContactLength_Dn;		//[mm] 下辊系工作辊与支撑辊有效接触长度
+	int contactSegments_Up;					//[--] 上辊系接触分段数
+	int contactSegments_Dn;					//[--] 下辊系接触分段数
+	double contactRatio_Up;					//[--] 上辊系接触率(接触长度/支撑辊长度)
+	double contactRatio_Dn;					//[--] 下辊系接触率(接触长度/支撑辊长度)
 
 
 	double deviation;				//跑偏位置  m 注：与上工作辊正窜方向一直为正

@@ -17,7 +17,7 @@ void CStripModel::Initial(int stdNo)
 	fricCoef = 0.3;
 	
 	/// 默认带钢宽度
-	double A_stripWidth[NoStand] = { 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6 };
+	double A_stripWidth[NoStand] = { 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8 };
 
 	// 尝试从配置文件读取带钢宽度
 	std::ifstream configFile("config_width.txt");
@@ -48,7 +48,7 @@ void CStripModel::Initial(int stdNo)
 	double A_wrRadius[NoStand]= { 0.423,	0.423,	0.423,	0.35,	0.35,	0.35,	0.35 };	//轧辊半径	m	{0.398,	0.384,	0.381,	0.375,	0.333,	0.314,	0.342};
 	//double A_stripWidth[NoStand] = { 1.6,  1.6, 1.6,  1.6,  1.6,  1.6, 1.6 };	//带宽 m  { 1.0,  1.0, 1.0,  1.0,  1.0,  1.0, 1.0 };{ 1.1,  1.1, 1.1,  1.1,  1.1,  1.1, 1.1 };{ 1.2,  1.2, 1.2,  1.2,  1.2,  1.2, 1.2 };{ 1.3,  1.3, 1.3,  1.3,  1.3,  1.3, 1.3 }; { 1.4,  1.4, 1.4,  1.4,  1.4,  1.4, 1.4 };{ 1.5,  1.5, 1.5,  1.5,  1.5,  1.5, 1.5 };{ 1.6,  1.6, 1.6,  1.6,  1.6,  1.6, 1.6 };
 	double A_dW[NoStand]={0, 0, 0, 0, 0, 0, 0};		//半宽展
-	double A_rollingForce[NoStand]= { 1900,	1750,	1870,	1520,	1360,	1140,	1050 }; //总轧制力	{1900,	1850,	1770,	1520,	1360,	1140,	1020} ;单位吨{ 2194.6,	2020.7,	1913.8,	1762.5,	1487.9,	1270.1,	1059.6 }  //{ 2394.6,	2200.7,	1853.8,	1662.5,	1587.9,	1470.1,	1359.6 };
+	double A_rollingForce[NoStand]= { 1900,	1750,	1870,	1520,	1360,	1140,	1050 }; //总轧制力	{1900,	1850,	1770,	1520,	1360,	1140,	1020} ;单位吨{ 2194.6,	2020.7,	1913.8,	1762.5,	1487.9,	1270.1,	1059.6 }  //{ 1900,	1750,	1870,	1520,	1360,	1140,	1050 };
 	double A_thickInMid[NoStand]= { 38, 18.696, 9.9316, 6.2238,4.439, 3.4607, 2.8935 };//	{43.27,	23.37,	13.35,	8.59,	5.92,	4.4,	3.37};		{ 42.5,	21.6,	12.6,	8.35,	5.75,	4.25,	3.02,};//按涟钢数据修改
 	double A_thickOutMid[NoStand]= { 18.696, 9.9316, 6.2238, 4.439, 3.4607,	2.8935, 2.605 };//{23.37,	13.35,	8.59,	5.92,	4.4,	3.37, 2.87};	{ 21.6,	12.6,	8.35,	5.75,	4.25,	3.02,	2.67};//按涟钢数据修改
 	double A_tensionInAvg[NoStand]= { 0, 13,15,18,	28,	30,	32 };	//入口张力均值 {0,	6.43,	7.03,	8.03,	10,	12.3,	13.7} ;
@@ -64,7 +64,7 @@ void CStripModel::Initial(int stdNo)
 	double A_f4In[NoStand]={0, 0, 0, 0, 0, 0, 0}; 
 	double A_shiftPos[NoStand]= { -20,-20,-20,0,10,10,20 };		//{-150,	-139,	-78.19,	-24.48,	-114.73,	118.13,	-116.24};{ -40,-30,-10,10,20,20,20 }
 	double A_deviation[NoStand] = { 0,0,0,0,0,0,0 };		//{-150,	-139,	-78.19,	-24.48,	-114.73,	118.13,	-116.24};
-	double A_bendingForce[NoStand]= { 60, 55, 40,40,42,	40,	50 };			//{30,	80,	79.2,	70.55,	80.9,	57,	88.9};单位吨{ 80,	90,	91.5,	81.95,	75.3,	80,	85.18 };
+	double A_bendingForce[NoStand]= { 60, 55, 40,40,42,	40,	50 };//{ 60, 55, 40,40,42,	40,	50 };			//{30,	80,	79.2,	70.55,	80.9,	57,	88.9};单位吨{ 80,	90,	91.5,	81.95,	75.3,	80,	85.18 };
 	double A_rollCrn[NoStand]= { 0,	0,	0,	0,	0,	0,	0 };  //现场辊形{-450,	-426.125,	-294.4,	-177.875,	-200,	-150,	-200}; 
 
 	//double A_rollCrn[NoStand]={70, 60, 50, 30, -40, -50, -60};  //现场综合辊形估计
@@ -481,7 +481,7 @@ void CStripModel::output()
 	fprintf(fp_w, "\n");
 	//Y
 	fprintf(fp_w, "FricY, ");
-	for (j=0;j< 2 * NoPointsY - 1;j++)
+for (j=0;j< 2 * NoPointsY - 1;j++)
 		fprintf(fp_w, "%.1f, ", 1e3*cY[0][j]);
 	fprintf(fp_w, "\n");
 	for (i=0;i<NoPointsX;i++)
@@ -716,6 +716,7 @@ void CStripModel::outputTotal()
 			fprintf(fp1, "Width, hIn, hOut, ChaLen, WrCrn, RF, yield, BF, C2in, C4in, EDin, f2in, f4in, TempD, nIter, " );
 			fprintf(fp1, "C2out, C4out, EDout, Wdgeout, flt2, flt4, ");
 			fprintf(fp1, "t_C2o, t_C4o, t_EDo, ");
+			fprintf(fp1, "上辊系接触长度(mm), 下辊系接触长度(mm), 上辊系接触分段, 下辊系接触分段, 上辊系接触率, 下辊系接触率, ");
 			fprintf(fp1, "Cwave, dE, dS, E_L, S_L, flat, len, height, wave, CalTime ");
 			fprintf(fp1, "\n");
 			fclose(fp1);
@@ -754,6 +755,13 @@ void CStripModel::outputTotal()
 		fprintf(fp1, "%4.2f, ", t_C2out*1e6);
 		fprintf(fp1, "%4.2f, ", t_C4out*1e6);
 		fprintf(fp1, "%4.2f, ", t_EDout*1e6);
+
+		fprintf(fp1, "%6.1f, ", effectiveContactLength_Up);  // 上辊系接触长度(mm)
+		fprintf(fp1, "%6.1f, ", effectiveContactLength_Dn);  // 下辊系接触长度(mm)
+		fprintf(fp1, "%d, ", contactSegments_Up);            // 上辊系接触分段数
+		fprintf(fp1, "%d, ", contactSegments_Dn);            // 下辊系接触分段数
+		fprintf(fp1, "%.4f, ", contactRatio_Up);             // 上辊系接触率
+		fprintf(fp1, "%.4f, ", contactRatio_Dn);             // 下辊系接触率
 
 		fprintf(fp1, "%d, ", Cwave);
 		fprintf(fp1, "%6.2f, ", b_dEmax);
