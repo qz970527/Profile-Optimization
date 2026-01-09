@@ -367,3 +367,9 @@ FodyWeavers.xsd
 
 # 忽略 1.Result 文件夹下的所有东西
 1.Result/
+/ShapeModel_tandem_test/BasicFunc头文件.txt
+/ShapeModel_tandem_test/BasicFunc.txt
+/ShapeModel_tandem_test/Roll.txt
+/ShapeModel_tandem_test/Rollpart.txt
+/ShapeModel_tandem_test/StripModel.txt
+/ShapeModel_tandem_test/StripModel头文件.txt

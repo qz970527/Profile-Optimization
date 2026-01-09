@@ -132,9 +132,8 @@ int CStripModel::Roll()
 			pDim_Br_up->Contour.A[6] = -1.9063076E-17;
 			pDim_Br_up->Contour.A[7] = 5.4154110E-21;
 			pDim_Br_up->Contour.A[8] = -6.6041598E-25;*/
-			
-			//姚老师设计上游机架支撑辊匹配100μm工作辊
-			pDim_Br_up->Contour.Type = 3;
+
+			/*pDim_Br_up->Contour.Type = 3;
 			pDim_Br_up->Contour.Prof.VCR.order = 8;
 			pDim_Br_up->Contour.A[0] = 0;
 			pDim_Br_up->Contour.A[1] = 2.8328924E-03;
@@ -144,7 +143,18 @@ int CStripModel::Roll()
 			pDim_Br_up->Contour.A[5] = 3.3091673E-14;
 			pDim_Br_up->Contour.A[6] = -1.6620509E-17;
 			pDim_Br_up->Contour.A[7] = 4.6995465E-21;
-			pDim_Br_up->Contour.A[8] = -5.7311543E-25;
+			pDim_Br_up->Contour.A[8] = -5.7311543E-25;*/
+			
+			//姚老师设计上游机架支撑辊匹配100μm工作辊
+			pDim_Br_up->Contour.Type = 3;
+			pDim_Br_up->Contour.Prof.VCR.order = 6;
+			pDim_Br_up->Contour.A[0] = 0;
+			pDim_Br_up->Contour.A[1] = 3.38093E-03;
+			pDim_Br_up->Contour.A[2] = -1.05415E-05;
+			pDim_Br_up->Contour.A[3] = 1.63722E-08;
+			pDim_Br_up->Contour.A[4] = -1.30714E-11;
+			pDim_Br_up->Contour.A[5] = 5.25712E-15;
+			pDim_Br_up->Contour.A[6] = -8.54816E-19;
 
 			//姚老师设计上游机架支撑辊匹配50μm工作辊
 			/*pDim_Br_up->Contour.Type = 3;
@@ -285,10 +295,8 @@ int CStripModel::Roll()
 			pDim_Br_dn->Contour.A[6] = 1.9063076E-17;
 			pDim_Br_dn->Contour.A[7] = -5.4154110E-21;
 			pDim_Br_dn->Contour.A[8] = 6.6041598E-25;*/
-
-
 			//姚老师设计上游机架支撑辊匹配100μm工作辊
-			pDim_Br_dn->Contour.Type = 3;
+		/*	pDim_Br_dn->Contour.Type = 3;
 			pDim_Br_dn->Contour.Prof.VCR.order = 8;
 			pDim_Br_dn->Contour.A[0] = 0;
 			pDim_Br_dn->Contour.A[1] = -4.7868130E-03;
@@ -298,7 +306,18 @@ int CStripModel::Roll()
 			pDim_Br_dn->Contour.A[5] = -3.3091673E-14;
 			pDim_Br_dn->Contour.A[6] = 1.6620509E-17;
 			pDim_Br_dn->Contour.A[7] = -4.6995465E-21;
-			pDim_Br_dn->Contour.A[8] = 5.7311543E-25;
+			pDim_Br_dn->Contour.A[8] = 5.7311543E-25;*/
+
+			//姚老师设计上游机架支撑辊匹配100μm工作辊
+			pDim_Br_dn->Contour.Type = 3;
+			pDim_Br_dn->Contour.Prof.VCR.order = 6;
+			pDim_Br_dn->Contour.A[0] = 0;
+			pDim_Br_dn->Contour.A[1] = -5.33485E-03;
+			pDim_Br_dn->Contour.A[2] = 1.29934E-05;
+			pDim_Br_dn->Contour.A[3] = -1.71695E-08;
+			pDim_Br_dn->Contour.A[4] = 1.30714E-11;
+			pDim_Br_dn->Contour.A[5] = -5.25712E-15;
+			pDim_Br_dn->Contour.A[6] = 8.54816E-19;
 
 			//姚老师设计上游机架支撑辊匹配50μm工作辊
 		/*	pDim_Br_dn->Contour.Type = 3;
