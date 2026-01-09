@@ -17,7 +17,7 @@ void CStripModel::Initial(int stdNo)
 	fricCoef = 0.3;
 	
 	/// 默认带钢宽度
-	double A_stripWidth[NoStand] = { 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8 };
+	double A_stripWidth[NoStand] = { 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 };
 
 	// 尝试从配置文件读取带钢宽度
 	std::ifstream configFile("config_width.txt");
