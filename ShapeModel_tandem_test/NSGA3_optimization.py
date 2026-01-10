@@ -28,12 +28,23 @@ import re
 # ==========================================
 class Config:
     """Optimization configuration parameters"""
-    # NSGA-III algorithm parameters - QUICK TEST SETTINGS
-    POPULATION_SIZE = 4   # ← Reduced from 15 to 4 (4x faster!)
-    N_GENERATIONS = 2     # ← Reduced from 5 to 2 (2.5x faster!)
-    # Total: ~10x faster (8 evaluations instead of 75)
     
-    # Optimization parameter bounds
+    # ==========================================
+    # NSGA-III Algorithm Parameters
+    # ==========================================
+    # IMPORTANT: POPULATION_SIZE must be >= (N_PARTITIONS + 1)
+    # For 2 objectives with Das-Dennis: ref_dirs count = N_PARTITIONS + 1
+    
+    POPULATION_SIZE = 15   # ← 种群大小（推荐20-50）
+    N_GENERATIONS = 10     # ← 迭代代数（推荐10-30）
+    N_PARTITIONS = 14      # ← 参考方向分区数（生成20个方向，匹配种群大小）
+    
+    # 总评估次数 = POPULATION_SIZE × N_GENERATIONS = 200
+    # 预计运行时间：约 200 × 5秒 = 17分钟
+    
+    # ==========================================
+    # Optimization Variable Bounds
+    # ==========================================
     BOUNDS = {
         'val_a2': [-4.54296e-07, -0.54296e-07],
         'val_a4': [3.5e-13, 5.5e-13],
@@ -41,11 +52,11 @@ class Config:
         'val_lambda': [0.01, 1.0]  # Note: lambda cannot be 0
     }
     
-    # File paths
+    # ==========================================
+    # File Paths
+    # ==========================================
     PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
-    # FIX: Use correct Chinese filename
     CURVE_SCRIPT = os.path.join(PROJECT_DIR, '支撑辊曲线平移变化.py')
-    # Support multiple possible compilation paths (including parent directory)
     CPP_EXECUTABLE_PATHS = [
         # Current directory
         os.path.join(PROJECT_DIR, 'x64', 'Release', 'ShapeModel_tandem_test.exe'),
@@ -667,14 +678,17 @@ def main():
     logger = Logger(Config.OPTIMIZATION_DIR)
     logger.log("Multi-objective optimization program started")
     logger.log(f"C++ executable: {Config.CPP_EXECUTABLE}")
-    logger.log(f"Configuration: population={Config.POPULATION_SIZE}, generations={Config.N_GENERATIONS}")
+    logger.log(f"Configuration: population={Config.POPULATION_SIZE}, generations={Config.N_GENERATIONS}, partitions={Config.N_PARTITIONS}")
     logger.log("Optimization type: Multi-objective (T1 and T2)")
     
     # Define problem
     problem = RollOptimizationProblem(logger)
     
     # Create reference directions (for 2 objectives)
-    ref_dirs = get_reference_directions("das-dennis", 2, n_partitions=12)
+    # Use Config.N_PARTITIONS to match POPULATION_SIZE
+    # For 2 objectives: ref_dirs count = N_PARTITIONS + 1
+    ref_dirs = get_reference_directions("das-dennis", 2, n_partitions=Config.N_PARTITIONS)
+    logger.log(f"Reference directions: {len(ref_dirs)} (n_partitions={Config.N_PARTITIONS})")
     
     # Create NSGA-III algorithm
     algorithm = NSGA3(
