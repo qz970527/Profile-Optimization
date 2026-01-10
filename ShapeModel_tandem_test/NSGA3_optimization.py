@@ -378,14 +378,16 @@ def run_cpp_simulation():
         if not Config.CPP_EXECUTABLE or not os.path.exists(Config.CPP_EXECUTABLE):
             raise RuntimeError("C++ executable not found, please compile project first")
         
-        # Get the directory where EXE is located (not PROJECT_DIR!)
+        # Get the directory where EXE is located
         exe_dir = os.path.dirname(Config.CPP_EXECUTABLE)
         
-        # Ensure result directory exists in the correct location
+        # Ensure result directory exists
         result_dir = os.path.join(exe_dir, '1.Result')
         os.makedirs(result_dir, exist_ok=True)
         
-        # Add progress indicator
+        # NOTE: Do NOT clear result files - keep cumulative data for review
+        # clear_result_files()  # Removed - keep historical data
+        
         print("  -> Running C++ simulation (this may take 1-3 minutes)...", flush=True)
         start_time = time.time()
         
@@ -394,8 +396,10 @@ def run_cpp_simulation():
             [Config.CPP_EXECUTABLE],
             capture_output=True,
             text=True,
-            timeout=600,  # 10 minute timeout
-            cwd=exe_dir  # ← FIX: Use EXE directory as working directory!
+            timeout=600,
+            cwd=exe_dir,
+            encoding='gbk',
+            errors='ignore'
         )
         
         elapsed = time.time() - start_time
@@ -411,77 +415,105 @@ def run_cpp_simulation():
 
 
 def extract_objectives():
-    """Extract objective function values from result files"""
+    """Extract objective function values from result files
+    
+    NOTE: Both CSV files are CUMULATIVE - DO NOT DELETE THEM!
+    - 0.Results.csv: Header (first run only) + 7 rows per run (F1-F7 stands)
+      → Need to read F3 data from the LAST 7 rows (row index = -5 for F3)
+    - 7.R2Rpres_F3.csv: 3 rows per run (header, upper pressure, lower pressure)
+      → Need to read upper pressure from the LAST 3 rows (row index = -2)
+    """
     try:
-        # Read Results.csv file WITH PROPER ENCODING
+        # ========== T1: Read Results.csv ========= =
         results_file = os.path.join(Config.RESULT_DIR, '0.Results.csv')
         
-        # Try multiple encodings for Results.csv
-        df = None
+        # Read file as raw lines to avoid pandas column name issues
+        lines = []
         for encoding in ['gbk', 'gb2312', 'utf-8', 'latin-1']:
             try:
-                df = pd.read_csv(results_file, encoding=encoding, skipinitialspace=True)
+                with open(results_file, 'r', encoding=encoding) as f:
+                    lines = f.readlines()
                 break
             except UnicodeDecodeError:
                 continue
         
-        if df is None:
-            raise RuntimeError(f"Failed to read {results_file} with any encoding")
+        if len(lines) < 8:  # At least header + 7 data rows
+            raise RuntimeError(f"Not enough data in Results.csv (only {len(lines)} lines)")
         
-        # Get F3 stand data (by row index)
-        f3_data = df.iloc[Config.F3_STAND_INDEX]
+        total_lines = len(lines)
+        print(f"  -> Results.csv: total_lines={total_lines}")
         
-        # Extract objective functions
-        # T1: Roll contact length - strip width (mm)
-        # FIX: Use correct Chinese column names!
-        contact_length_up = float(f3_data['上辊系接触长度(mm)'])
-        contact_length_dn = float(f3_data['下辊系接触长度(mm)'])
-        strip_width = float(f3_data['Width'])
+        # Get F3 data from the LAST 7 data rows (skip header at index 0)
+        # Data rows: lines[1] to lines[-1]
+        # Last 7 rows: F1=-7, F2=-6, F3=-5, F4=-4, F5=-3, F6=-2, F7=-1
+        f3_line = lines[-5].strip()  # F3 is 3rd from the last 7 rows
+        
+        # Parse CSV line
+        parts = f3_line.split(',')
+        
+        # Column indices (0-based):
+        # 0=Width, 24=上辊系接触长度(mm), 25=下辊系接触长度(mm)
+        strip_width = float(parts[0].strip())  # Width in mm
+        contact_length_up = float(parts[24].strip())  # Column 25 (index 24)
+        contact_length_dn = float(parts[25].strip())  # Column 26 (index 25)
+        
+        # T1 = |max(contact_length) - strip_width|
         T1 = abs(max(contact_length_up, contact_length_dn) - strip_width)
         
-        # Read roll contact pressure file WITH PROPER ENCODING
+        print(f"  -> T1: width={strip_width}, contact_up={contact_length_up}, contact_dn={contact_length_dn}, T1={T1:.2f}")
+        
+        # ========== T2: Read R2Rpres file =========
+        # Note: F3 stand = index 3 (F3_STAND_INDEX+1 = 3)
         r2r_file = os.path.join(Config.RESULT_DIR, f'7.R2Rpres_F{Config.F3_STAND_INDEX+1}.csv')
         
-        # Try multiple encodings for R2Rpres file
-        df_pressure = None
+        # Read file as raw lines
+        r2r_lines = []
         for encoding in ['gbk', 'gb2312', 'utf-8', 'latin-1']:
             try:
-                df_pressure = pd.read_csv(r2r_file, encoding=encoding, skiprows=lambda x: x % 3 != 1, header=None)
+                with open(r2r_file, 'r', encoding=encoding) as f:
+                    r2r_lines = f.readlines()
                 break
             except (UnicodeDecodeError, FileNotFoundError):
                 continue
         
-        if df_pressure is None:
-            raise RuntimeError(f"Failed to read {r2r_file}")
+        if len(r2r_lines) < 3:
+            raise RuntimeError(f"Not enough data in R2Rpres file (only {len(r2r_lines)} lines)")
         
-        # Extract F3 pressure data (every 3 rows is one group, take 2nd row)
-        # FIX: Convert to float array first to avoid type issues
-        pressure_row = df_pressure.iloc[Config.F3_STAND_INDEX * 3 + 1, 1:]
+        print(f"  -> R2Rpres: total_lines={len(r2r_lines)}")
         
-        # Convert to numeric, coercing errors to NaN
-        pressure_data = pd.to_numeric(pressure_row, errors='coerce').values
+        # Get the LAST 3 lines: [-3]=header, [-2]=upper pressure, [-1]=lower pressure
+        upper_pressure_line = r2r_lines[-2].strip()
         
-        # Now remove NaN values safely
-        pressure_data = pressure_data[~np.isnan(pressure_data)]
+        # Parse pressure values (skip first column which is label/empty)
+        pressure_parts = upper_pressure_line.split(',')
+        pressure_values = []
+        for i, p in enumerate(pressure_parts):
+            p = p.strip()
+            if i == 0:
+                continue  # Skip first column (label like " " or "n21")
+            if p:
+                try:
+                    val = float(p)
+                    if val > 0:  # Only positive values (contact region)
+                        pressure_values.append(val)
+                except ValueError:
+                    continue
         
-        # Only consider contact region (pressure > 0)
-        pressure_data = pressure_data[pressure_data > 0]
-        
-        if len(pressure_data) == 0:
-            T2 = 1e6  # Penalty value
+        if len(pressure_values) == 0:
+            T2 = 1e6  # Penalty: no contact
+            print(f"  -> T2: No positive pressure values, T2=penalty")
         else:
-            max_pressure = np.max(pressure_data)
-            avg_pressure = np.mean(pressure_data)
+            max_pressure = max(pressure_values)
+            avg_pressure = sum(pressure_values) / len(pressure_values)
             T2 = max_pressure / avg_pressure if avg_pressure > 0 else 1e6
+            print(f"  -> T2: max={max_pressure:.2f}, avg={avg_pressure:.2f}, ratio={T2:.4f}")
         
-        # Multi-objective optimization: return both T1 and T2 separately
         return T1, T2
     
     except Exception as e:
         print(f"Error extracting objectives: {str(e)}")
         import traceback
         traceback.print_exc()
-        # Return penalty values
         return 1e6, 1e6
 
 

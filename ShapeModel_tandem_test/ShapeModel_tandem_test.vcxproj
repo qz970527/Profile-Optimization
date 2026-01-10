@@ -198,35 +198,19 @@
     <ClInclude Include="StripModel.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="ADD_FILE_CLEANUP.md" />
-    <None Include="COMPLETE_ANSWER.md" />
     <None Include="config_nsga3.ini" />
-    <None Include="CPP_OUTPUT_REDUCTION.md" />
     <None Include="diagnose_cpp.py" />
-    <None Include="DIAGNOSIS_AND_FIX.md" />
-    <None Include="ENCODING_FIX_GUIDE.md" />
-    <None Include="FILES_RESTORED.md" />
     <None Include="final_check.py" />
-    <None Include="FINAL_SUMMARY.md" />
     <None Include="fix_encoding.bat" />
     <None Include="fix_encoding.ps1" />
     <None Include="fix_encoding.py" />
     <None Include="FIX_REPORT.md" />
-    <None Include="MULTI_OBJ_EXPLAINED.md" />
     <None Include="NSGA3_optimization.py" />
-    <None Include="NSGA3_README.md" />
-    <None Include="OPTIMIZATION_DIRECTION_CONFIRMED.md" />
-    <None Include="PARAMETER_PASSING_EXPLAINED.md" />
-    <None Include="QUICK_FIX.md" />
     <None Include="quick_fix.py" />
-    <None Include="QUICK_START.md" />
     <None Include="quick_test.py" />
     <None Include="ReadMe.txt" />
     <None Include="run_optimization.bat" />
-    <None Include="STUCK_ISSUE_EXPLAINED.md" />
-    <None Include="SYSTEM_PAUSE_FIX.md" />
     <None Include="test_system.py" />
-    <None Include="UPDATE_NOTES.md" />
     <None Include="支撑辊曲线平移变化.py" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

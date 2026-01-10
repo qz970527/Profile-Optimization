@@ -149,12 +149,12 @@ int CStripModel::Roll()
 			pDim_Br_up->Contour.Type = 3;
 			pDim_Br_up->Contour.Prof.VCR.order = 6;
 			pDim_Br_up->Contour.A[0] = 0;
-			pDim_Br_up->Contour.A[1] = 3.265669E-03;
-			pDim_Br_up->Contour.A[2] = -9.425012E-06;
-			pDim_Br_up->Contour.A[3] = 1.442728E-08;
-			pDim_Br_up->Contour.A[4] = -1.161530E-11;
-			pDim_Br_up->Contour.A[5] = 4.706221E-15;
-			pDim_Br_up->Contour.A[6] = -7.652392E-19;
+			pDim_Br_up->Contour.A[1] = 2.803543E-03;
+			pDim_Br_up->Contour.A[2] = -8.574163E-06;
+			pDim_Br_up->Contour.A[3] = 1.364624E-08;
+			pDim_Br_up->Contour.A[4] = -1.109521E-11;
+			pDim_Br_up->Contour.A[5] = 4.490902E-15;
+			pDim_Br_up->Contour.A[6] = -7.302279E-19;
 
 			//姚老师设计上游机架支撑辊匹配50μm工作辊
 			/*pDim_Br_up->Contour.Type = 3;
@@ -312,12 +312,12 @@ int CStripModel::Roll()
 			pDim_Br_dn->Contour.Type = 3;
 			pDim_Br_dn->Contour.Prof.VCR.order = 6;
 			pDim_Br_dn->Contour.A[0] = 0;
-			pDim_Br_dn->Contour.A[1] = -4.404042E-03;
-			pDim_Br_dn->Contour.A[2] = 1.085351E-05;
-			pDim_Br_dn->Contour.A[3] = -1.489184E-08;
-			pDim_Br_dn->Contour.A[4] = 1.161530E-11;
-			pDim_Br_dn->Contour.A[5] = -4.706221E-15;
-			pDim_Br_dn->Contour.A[6] = 7.652392E-19;
+			pDim_Br_dn->Contour.A[1] = -4.710457E-03;
+			pDim_Br_dn->Contour.A[2] = 1.096708E-05;
+			pDim_Br_dn->Contour.A[3] = -1.442442E-08;
+			pDim_Br_dn->Contour.A[4] = 1.109521E-11;
+			pDim_Br_dn->Contour.A[5] = -4.490902E-15;
+			pDim_Br_dn->Contour.A[6] = 7.302279E-19;
 
 			//姚老师设计上游机架支撑辊匹配50μm工作辊
 		/*	pDim_Br_dn->Contour.Type = 3;
