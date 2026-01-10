@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-NSGA-III Optimization Script for Rolling Mill Parameters
+NSGA-II Optimization Script for Rolling Mill Parameters
 Author: AI Assistant
 Date: 2025-01
-Purpose: Optimize backup roll curve parameters using NSGA-III algorithm
+Purpose: Optimize backup roll curve parameters using NSGA-II algorithm
+Note: NSGA-II is more suitable for bi-objective optimization than NSGA-III
 """
 
 import numpy as np
@@ -15,8 +16,7 @@ import time
 import pandas as pd
 from datetime import datetime
 import matplotlib.pyplot as plt
-from pymoo.algorithms.moo.nsga3 import NSGA3
-from pymoo.util.ref_dirs import get_reference_directions
+from pymoo.algorithms.moo.nsga2 import NSGA2
 from pymoo.optimize import minimize
 from pymoo.core.problem import Problem
 import json
@@ -30,17 +30,16 @@ class Config:
     """Optimization configuration parameters"""
     
     # ==========================================
-    # NSGA-III Algorithm Parameters
+    # NSGA-II Algorithm Parameters
     # ==========================================
-    # IMPORTANT: POPULATION_SIZE must be >= (N_PARTITIONS + 1)
-    # For 2 objectives with Das-Dennis: ref_dirs count = N_PARTITIONS + 1
+    # NSGA-II is more efficient for bi-objective optimization
+    # No need for reference directions (N_PARTITIONS)
     
-    POPULATION_SIZE = 15   # ← 种群大小（推荐20-50）
-    N_GENERATIONS = 10     # ← 迭代代数（推荐10-30）
-    N_PARTITIONS = 14      # ← 参考方向分区数（生成20个方向，匹配种群大小）
+    POPULATION_SIZE = 20   # ← 种群大小（推荐20-50）
+    N_GENERATIONS = 15     # ← 迭代代数（推荐10-30）
     
-    # 总评估次数 = POPULATION_SIZE × N_GENERATIONS = 200
-    # 预计运行时间：约 200 × 5秒 = 17分钟
+    # 总评估次数 = POPULATION_SIZE × N_GENERATIONS = 300
+    # 预计运行时间：约 300 × 5秒 = 25分钟
     
     # ==========================================
     # Optimization Variable Bounds
@@ -69,7 +68,7 @@ class Config:
     ]
     CPP_EXECUTABLE = None  # Will be detected at runtime
     RESULT_DIR = None  # Will be set based on EXE location
-    OPTIMIZATION_DIR = os.path.join(PROJECT_DIR, 'NSGA3_Optimization')
+    OPTIMIZATION_DIR = os.path.join(PROJECT_DIR, 'NSGA2_Optimization')  # Changed to NSGA2
     
     # F3 stand index (for extracting objective function)
     F3_STAND_INDEX = 2  # 0-based index (F1=0, F2=1, F3=2)
@@ -529,7 +528,7 @@ def extract_objectives():
 
 
 # ==========================================
-# 3. NSGA-III Problem Definition
+# 3. NSGA-II Problem Definition
 # ==========================================
 class RollOptimizationProblem(Problem):
     """Rolling mill parameter optimization problem
@@ -571,7 +570,7 @@ class RollOptimizationProblem(Problem):
                          xl=xl, xu=xu)
     
     def _evaluate(self, X, out, *args, **kwargs):
-        """Evaluation function - NSGA-III will call this function"""
+        """Evaluation function - NSGA-II will call this function"""
         n_solutions = X.shape[0]
         F = np.zeros((n_solutions, self.n_obj))
         
@@ -656,8 +655,9 @@ class RollOptimizationProblem(Problem):
 def main():
     """Main function"""
     print("="*80)
-    print(" NSGA-III Multi-Objective Rolling Mill Parameter Optimization")
+    print(" NSGA-II Bi-Objective Rolling Mill Parameter Optimization")
     print(" Objectives: T1 (contact length diff) and T2 (pressure ratio)")
+    print(" Note: NSGA-II is more efficient for bi-objective optimization")
     print("="*80)
     
     # Find C++ executable
@@ -676,26 +676,20 @@ def main():
     
     # Initialize logger
     logger = Logger(Config.OPTIMIZATION_DIR)
-    logger.log("Multi-objective optimization program started")
+    logger.log("NSGA-II bi-objective optimization program started")
     logger.log(f"C++ executable: {Config.CPP_EXECUTABLE}")
-    logger.log(f"Configuration: population={Config.POPULATION_SIZE}, generations={Config.N_GENERATIONS}, partitions={Config.N_PARTITIONS}")
-    logger.log("Optimization type: Multi-objective (T1 and T2)")
+    logger.log(f"Configuration: population={Config.POPULATION_SIZE}, generations={Config.N_GENERATIONS}")
+    logger.log("Optimization type: Bi-objective (T1 and T2) using NSGA-II")
     
     # Define problem
     problem = RollOptimizationProblem(logger)
     
-    # Create reference directions (for 2 objectives)
-    # Use Config.N_PARTITIONS to match POPULATION_SIZE
-    # For 2 objectives: ref_dirs count = N_PARTITIONS + 1
-    ref_dirs = get_reference_directions("das-dennis", 2, n_partitions=Config.N_PARTITIONS)
-    logger.log(f"Reference directions: {len(ref_dirs)} (n_partitions={Config.N_PARTITIONS})")
-    
-    # Create NSGA-III algorithm
-    algorithm = NSGA3(
-        ref_dirs=ref_dirs,
+    # Create NSGA-II algorithm (simpler than NSGA-III, no ref_dirs needed)
+    algorithm = NSGA2(
         pop_size=Config.POPULATION_SIZE
     )
     
+    logger.log(f"NSGA-II algorithm initialized with pop_size={Config.POPULATION_SIZE}")
     logger.log("Starting optimization...")
     start_time = time.time()
     
@@ -763,7 +757,7 @@ def plot_convergence(history, output_dir):
         plt.plot(eval_ids, obj2_values, 'r-o', linewidth=2, markersize=6, label='T2')
         plt.xlabel('Evaluation Number', fontsize=12)
         plt.ylabel('Objective Function Value', fontsize=12)
-        plt.title('NSGA-III Optimization Convergence', fontsize=14)
+        plt.title('NSGA-II Optimization Convergence', fontsize=14)
         plt.legend()
         plt.grid(True, alpha=0.3)
         plt.tight_layout()
@@ -784,7 +778,7 @@ def generate_report(res, history, output_dir, logger):
     
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write("="*80 + "\n")
-        f.write(" NSGA-III Rolling Mill Parameter Optimization Report\n")
+        f.write(" NSGA-II Rolling Mill Parameter Optimization Report\n")
         f.write("="*80 + "\n\n")
         
         f.write(f"Optimization time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
@@ -834,7 +828,7 @@ def generate_report(res, history, output_dir, logger):
         f.write("-"*80 + "\n")
         f.write("System Verification\n")
         f.write("-"*80 + "\n")
-        f.write("OK NSGA-III algorithm executed successfully\n")
+        f.write("OK NSGA-II algorithm executed successfully\n")
         f.write("OK Parameters passed to curve script successfully\n")
         f.write("OK Curve coefficients generated successfully\n")
         f.write("OK Roll.cpp file modified successfully\n")
@@ -913,14 +907,15 @@ def plot_convergence_multi(history, output_dir):
 
 
 def generate_report_multi(res, history, output_dir, logger):
-    """Generate multi-objective optimization report"""
-    report_file = os.path.join(output_dir, 'optimization_report_multi.txt')
+    """Generate bi-objective optimization report"""
+    report_file = os.path.join(output_dir, 'optimization_report_nsga2.txt')
     
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write("="*80 + "\n")
-        f.write(" NSGA-III Rolling Mill Parameter Optimization Report (Multi-Objective)\n")
+        f.write(" NSGA-II Rolling Mill Parameter Optimization Report (Bi-Objective)\n")
         f.write("="*80 + "\n\n")
         
+        f.write(f"Algorithm: NSGA-II (suitable for bi-objective optimization)\n")
         f.write(f"Optimization time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
         f.write(f"Total evaluations: {len(history)}\n")
         f.write(f"Population size: {Config.POPULATION_SIZE}\n")
@@ -967,7 +962,7 @@ def generate_report_multi(res, history, output_dir, logger):
         f.write("-"*80 + "\n")
         f.write("System Verification\n")
         f.write("-"*80 + "\n")
-        f.write("✓ NSGA-III algorithm executed successfully\n")
+        f.write("✓ NSGA-II algorithm executed successfully\n")
         f.write("✓ Parameters passed to curve script successfully\n")
         f.write("✓ Curve coefficients generated successfully\n")
         f.write("✓ Roll.cpp file modified successfully\n")
@@ -975,14 +970,20 @@ def generate_report_multi(res, history, output_dir, logger):
         f.write("✓ Objective values extracted successfully\n")
         f.write("✓ Optimization iterations completed successfully\n\n")
     
-    logger.log(f"Multi-objective optimization report saved: {report_file}")
+    logger.log(f"NSGA-II optimization report saved: {report_file}")
 
 
-# Entry point
+# ==========================================
+# 5. Entry Point
+# ==========================================
 if __name__ == "__main__":
     try:
         main()
+    except KeyboardInterrupt:
+        print("\n\nOptimization interrupted by user.")
     except Exception as e:
-        print(f"Unexpected error: {str(e)}")
+        print(f"\nUnexpected error: {str(e)}")
+        import traceback
+        traceback.print_exc()
         with open('error_log.txt', 'a', encoding='utf-8') as f:
             f.write(f"{datetime.now()}: {str(e)}\n")
